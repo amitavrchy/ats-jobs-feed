@@ -1,0 +1,12 @@
+{
+  "job": {
+    "eventTitle": "Job delivered",
+    "eventDescription": "One unique job delivered in this run (dataset item and/or feed.xml entry). A job present in both outputs is charged once.",
+    "eventPriceUsd": 0.0022
+  },
+  "company-discovery": {
+    "eventTitle": "Company ATS lookup",
+    "eventDescription": "One company name, domain or careers URL looked up in discover mode.",
+    "eventPriceUsd": 0.002
+  }
+}

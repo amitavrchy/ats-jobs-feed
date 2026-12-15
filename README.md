@@ -1,115 +1,128 @@
-# ats-jobs-feed
+# ATS Jobs Feed — Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee
 
-An Apify actor that pulls job listings from the **public career-site JSON APIs of 6 ATSs**
-(Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee), normalises them
-(salary, location, employment type), removes duplicates, flags **new / changed / expired** jobs
-since the last run, and outputs a **JSON dataset** plus a **job-board-ready XML feed**.
+Pull live job listings straight from the **public career-site APIs of 6 applicant tracking systems**, get them **normalised**, **deduplicated** and **tagged as new / changed / expired** since your last run, and receive a **job-board-ready XML feed**. No proxies, no logins, no scraping of rendered pages.
 
-No proxy needed. Every endpoint is public and unauthenticated, so margins are high.
+## What you get
 
----
+- **6 ATSs:** Greenhouse, Lever (US and EU data centres), Ashby, SmartRecruiters, Workable, Recruitee (including custom careers domains).
+- **Change detection:** every job is `new`, `changed`, `unchanged` or `expired` compared with the previous run. Run on a schedule and pay only for what you need (`includeUnchanged: false`).
+- **Normalised data:** salary (min / max / currency / period, from structured pay fields and from pay-transparency text), location (city, region, ISO country, remote flag), workplace type (`remote` / `hybrid` / `onsite`) and employment type.
+- **Company → ATS discovery:** give a company name, domain or careers URL. The actor scans the careers page for embedded boards and probes all 6 APIs. Or run `mode: discover` to just build a list of boards.
+- **XML feed** (`feed.xml`, Indeed-style `<source><job>`) for job-board owners, saved under a stable key in a named store.
+- **Polite and robust:** per-host rate limiting, retries with exponential backoff and `Retry-After`, graceful handling of 404 / 429 / 5xx and empty boards. A board that fails never expires its jobs.
 
-## Business brief
-
-Owner: Arafat Mannan.
-
-### Demand (proven)
-- **Fantastic.jobs "Career Site Job Listing API"** on Apify: **3.7K total users, 755 monthly active users, 4.7★**, priced at **$4 / 1k jobs**.
-  <https://apify.com/fantastic-jobs/career-site-job-listing-api>
-- Their feed actor is currently **"Under maintenance"** ($2.90 / 1k).
-- They say that **above 5,000 jobs/month their own API is a better deal**, so small and mid-size buyers on Apify are underserved.
-
-### Pricing
-- The old $12/1k reference price no longer holds. The current market rate is **$3–4 / 1k**.
-- **Target: pay-per-result at $2.00–2.50 per 1,000 jobs.**
-- Because there is no proxy cost and the payloads are plain JSON, compute cost per 1k jobs is tiny, so margin is high even at this price.
-
-### Wedge / differentiation
-We don't compete on breadth. We go deep on 6 ATSs and do the work buyers would otherwise do themselves:
-1. **Change detection:** each job is tagged `new | changed | unchanged | expired` compared with the previous run. State is kept in an Apify key-value store. Incremental syncs only pay for what changed (`includeUnchanged: false`).
-2. **Dedupe:** by stable job ID, with optional cross-board fingerprint dedupe.
-3. **Rule-based normalisation:** salary min/max/currency/period (including pay-transparency text found in descriptions), location into city/region/ISO country/remote, and employment type.
-4. **XML feed output** (Indeed-style `<source><job>`) for job-board owners, plus the JSON dataset.
-
-### Risks
-- **The real work is the company → ATS discovery list.** Fantastic.jobs covers **275k+ career sites and 60 ATSs**. Don't try to match that coverage. Go deep on the 6 ATSs, make the input easy (paste any careers URL and the ATS is auto-detected), and grow the seed list over time.
-- ATS endpoints can change without notice. Adapters are isolated and fixture-tested, so a breakage stays contained to one file.
-- Some data needs per-job detail calls: SmartRecruiters descriptions and Greenhouse structured pay ranges. Those calls are not made yet (TODO).
-
-### Revenue scenario (owner's assumption)
-30 active users × 30k jobs/month × $2.4 / 1k ≈ **$2.2k gross / month** → **~$1.7k after Apify's 20%**.
-
----
-
-## Endpoints used
-
-| ATS | Endpoint | Pagination |
-|---|---|---|
-| Greenhouse | `https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true` | none |
-| Lever | `https://api.lever.co/v0/postings/{slug}?mode=json` | none (returns all) |
-| Ashby | `https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true` | none |
-| SmartRecruiters | `https://api.smartrecruiters.com/v1/companies/{slug}/postings?limit=100&offset=N` | offset/limit |
-| Workable | `https://apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | none |
-| Recruitee | `https://{slug}.recruitee.com/api/offers/` | none |
-
-## Input (summary)
-
-See `.actor/input_schema.json` for the full schema.
+## Quick start
 
 ```json
 {
-  "greenhouse": ["airbnb"],
-  "lever": ["spotify"],
+  "greenhouse": ["discord"],
+  "lever": ["zoox"],
   "ashby": ["ramp"],
-  "smartrecruiters": ["Visa"],
   "workable": ["huggingface"],
   "recruitee": ["bunq"],
-  "companyUrls": ["https://jobs.lever.co/plaid"],
-  "outputFormat": "both",
-  "changeDetection": true,
-  "includeUnchanged": true,
-  "includeExpired": true,
-  "stateKey": "default"
+  "outputFormat": "both"
 }
 ```
 
+Don't know the ATS? Use `companyUrls` (any ATS or careers URL) or `companies` (names / domains):
+
+```json
+{ "companies": ["Hugging Face", "ramp.com", "https://careers.example.com"], "outputFormat": "json" }
+```
+
+## Input
+
+| Field | Description |
+|---|---|
+| `mode` | `scrape` (default) fetches jobs. `discover` only resolves `companies` to ATS boards. |
+| `greenhouse`, `lever`, `ashby`, `smartrecruiters`, `workable`, `recruitee` | Board slugs or full board URLs. Lever: `eu:slug` forces the EU data centre. Recruitee: a custom domain like `jobs.example.com` works. |
+| `companyUrls` | ATS or careers URLs; the ATS is detected automatically. |
+| `companies` | Names, domains or careers URLs, resolved by discovery. |
+| `outputFormat` | `json`, `xml` or `both`. |
+| `changeDetection`, `includeUnchanged`, `includeExpired`, `stateKey`, `stateStoreName`, `stateRetentionDays` | Change-detection controls. State lives in a **named** key-value store so it persists between runs. |
+| `fetchDetails` | Per-job detail calls (SmartRecruiters descriptions). |
+| `leverEuFallback` | Retry Lever boards on `api.eu.lever.co` after a 404. |
+| `maxJobsPerCompany` | Cap per board. A capped board never expires jobs. |
+| `discoverProbeByName`, `discoveryMinConfidence`, `saveDiscoveredToSeed` | Discovery behaviour. |
+| `maxConcurrency`, `detailConcurrency`, `requestsPerSecondPerHost`, `maxRetries`, `requestTimeoutSecs` | Performance and politeness. |
+
+Full descriptions are in the input form (`.actor/input_schema.json`).
+
 ## Output
-- **Dataset:** one item per job, using the normalised `Job` type in `src/types.ts`: `id, ats, company, title, location(s), remote, workplaceType, department, employmentType, salary{min,max,currency,period}, url, postedAt, updatedAt, description, contentHash, changeType, firstSeenAt`.
-- **`feed.xml`** in the run's default key-value store. A copy is also saved as `{stateKey}-feed.xml` in the named state store, which gives feed consumers a stable URL.
-- **`RUN_SUMMARY`** in the default key-value store, with counts for new, changed, unchanged, expired and failed boards.
-- **State:** stored in the **named** key-value store `ats-jobs-feed-state` under `stateKey`. A named store persists across runs, whereas the default store is per-run.
 
-## Setup & run
+**Dataset** (one item per job):
 
-Requires Node ≥ 20 (developed on Node 22).
+```json
+{
+  "id": "greenhouse:discord:8945798002",
+  "ats": "greenhouse",
+  "company": "discord",
+  "title": "Account Executive, Media & Entertainment",
+  "location": "Los Angeles Metropolitan Area or New York City Metropolitan Area",
+  "locations": [{ "raw": "...", "city": null, "region": null, "country": "US", "remote": false }],
+  "remote": false,
+  "workplaceType": null,
+  "department": "Sales",
+  "employmentType": "full_time",
+  "salary": { "min": 272000, "max": 306000, "currency": "USD", "period": "year", "raw": "On Target Earnings: ..." },
+  "url": "https://job-boards.greenhouse.io/discord/jobs/8945798002",
+  "postedAt": "2026-11-01T14:00:00.000Z",
+  "description": "...",
+  "contentHash": "…",
+  "changeType": "new",
+  "firstSeenAt": "2026-12-15T10:00:00.000Z"
+}
+```
+
+- **`feed.xml`** in the run's key-value store. A copy named `{stateKey}-feed.xml` is kept in the named state store for a stable URL. Expired jobs are never in the feed.
+- **`RUN_SUMMARY`**: counts (new / changed / unchanged / expired), per-board status, HTTP requests / retries, billing details.
+- **Discover mode:** one dataset row per input (`status`, `ats`, `slug`, `jobCount`, `confidence`, `method`, all `matches`), plus `SEED_LIST` and `DISCOVERED_SEED` records.
+
+`contentHash` ignores timestamps: only real content changes produce `changed`.
+
+## Pricing
+
+Pay-per-event:
+
+| Event | Price | When |
+|---|---|---|
+| `job` | **$0.0022** (≈ $2.20 / 1,000 jobs) | One unique job delivered in the dataset and/or `feed.xml`. A job in both is charged once, so XML-only runs are billed too. |
+| `company-discovery` | $0.002 | One company looked up in `discover` mode. |
+
+Your max-charge budget is respected: if it would be exceeded the run stops delivering and the remaining jobs arrive in the next run. Pricing config: `.actor/pay_per_event.json`. If the actor is switched to plain pay-per-result, XML-only runs push one compact index row per job so they stay billable.
+
+## FAQ
+
+**How do I find a company's slug?** Open its careers page. `jobs.lever.co/acme` → slug `acme`. Or just give the company name in `companies`.
+
+**Lever says not found.** Boards on the EU data centre are retried automatically on `api.eu.lever.co`; or write `eu:slug`.
+
+**How do I get only changes?** Set `includeUnchanged: false` and schedule the actor with the same `stateKey`.
+
+**Do I need proxies?** No. All endpoints are public JSON APIs.
+
+**Can I run several independent feeds?** Yes, use a different `stateKey` per feed.
+
+## Limitations
+
+- Only the 6 ATSs above; a company on another ATS (Workday, iCIMS, …) is reported as not found.
+- Discovery by name is heuristic. `low` confidence matches may be a different company with the same slug, so check `confidence`.
+- SmartRecruiters descriptions need one request per job, which is slower on big boards. SmartRecruiters has no structured salary; Workable's widget API has none either (salary only if stated in the text).
+- Names/slugs that the ATS answers with an empty board (SmartRecruiters returns `200` with 0 jobs for unknown identifiers) cannot be told apart from empty boards.
+- Respect each employer's terms and applicable data laws when reusing listings.
+
+## Development
+
+Requires Node ≥ 20. See `CLAUDE.md` for architecture and conventions.
 
 ```bash
 npm install
-npm run build        # TypeScript → dist/
-npm test             # vitest unit tests (fixtures only, no network)
-npm start            # run locally via tsx (src/main.ts)
-npm run start:prod   # run compiled dist/main.js
+npm run build          # TypeScript → dist/
+npm test               # vitest, fixtures only, no network
+npm run typecheck
+npm start              # local run; input from storage/key_value_stores/default/INPUT.json (sample: sample-input.json)
+npm run verify:live    # hits real boards; add -- --write to refresh docs/LIVE_VERIFICATION.md
+npm run seed:extend -- "Hugging Face" ramp.com   # grow data/seed-companies.json
 ```
 
-For a local run, put your input in `storage/key_value_stores/default/INPUT.json`. With no input, the actor falls back to the bundled seed list in `data/seed-companies.json`.
-To use the Apify CLI instead (`npm i -g apify-cli`), run `apify run` (or `npm run start:apify`).
-Copy `.env.example` to `.env` only if you need an `APIFY_TOKEN`. Scraping itself needs no keys.
-
-Deploy (not done yet): `apify login && apify push`.
-
-## MVP status
-
-| Area | Status |
-|---|---|
-| 6 ATS adapters (list endpoints) | ✅ implemented + fixture tests; Greenhouse & Ashby smoke-tested live |
-| Salary / location / employment normalisation | ✅ rule-based, unit-tested |
-| Dedupe (id + optional fingerprint) | ✅ |
-| Change detection (new/changed/unchanged/expired, KV state) | ✅ failed boards never expire jobs |
-| XML feed + JSON dataset | ✅ |
-| Discovery: seed list + careers-URL → ATS detection | ✅ basic |
-| Discovery: endpoint probing / careers-page sniffing | ⏳ TODO |
-| SmartRecruiters descriptions, Greenhouse pay ranges (detail calls) | ⏳ TODO |
-| Lever EU (`api.eu.lever.co`) | ⏳ TODO |
-| Pay-per-event charging for XML-only runs | ⏳ TODO |
-| State pruning for removed companies | ⏳ TODO |
-| Apify Store listing / publish | ⏳ not started |
+Live verification record: `docs/LIVE_VERIFICATION.md`. Business notes: `docs/BUSINESS.md`.

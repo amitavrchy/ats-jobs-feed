@@ -1,57 +1,165 @@
 {
   "title": "ATS Jobs Feed input",
+  "description": "Scrape public ATS job boards, or discover which ATS a company uses.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
+    "mode": {
+      "title": "Mode",
+      "type": "string",
+      "description": "**scrape** fetches jobs from the listed boards. **discover** only finds the ATS board for each entry in *Companies* (names, domains or careers URLs) and saves it to a reusable seed list; it makes no job requests.",
+      "editor": "select",
+      "enum": [
+        "scrape",
+        "discover"
+      ],
+      "enumTitles": [
+        "Scrape jobs",
+        "Discover ATS for companies"
+      ],
+      "default": "scrape",
+      "sectionCaption": "What to run"
+    },
     "greenhouse": {
       "title": "Greenhouse board slugs",
       "type": "array",
-      "description": "Slugs from boards.greenhouse.io/{slug} or job-boards.greenhouse.io/{slug}.",
+      "description": "Slugs from `boards.greenhouse.io/{slug}` or `job-boards.greenhouse.io/{slug}`. Full board URLs also work.",
       "editor": "stringList",
-      "prefill": ["airbnb"],
-      "sectionCaption": "Companies"
+      "prefill": [
+        "discord"
+      ],
+      "sectionCaption": "Companies by ATS",
+      "sectionDescription": "Paste board slugs or full board URLs per ATS. Use *Careers page URLs* or *Companies* if you do not know the ATS."
     },
-    "lever": { "title": "Lever slugs", "type": "array", "description": "Slugs from jobs.lever.co/{slug}.", "editor": "stringList" },
-    "ashby": { "title": "Ashby slugs", "type": "array", "description": "Slugs from jobs.ashbyhq.com/{slug}.", "editor": "stringList" },
-    "smartrecruiters": { "title": "SmartRecruiters company identifiers", "type": "array", "description": "Identifiers from jobs.smartrecruiters.com/{identifier}.", "editor": "stringList" },
-    "workable": { "title": "Workable account slugs", "type": "array", "description": "Slugs from apply.workable.com/{slug}.", "editor": "stringList" },
-    "recruitee": { "title": "Recruitee subdomains", "type": "array", "description": "Subdomains from {slug}.recruitee.com.", "editor": "stringList" },
+    "lever": {
+      "title": "Lever slugs",
+      "type": "array",
+      "description": "Slugs from `jobs.lever.co/{slug}`. EU-hosted boards (`jobs.eu.lever.co`) are found automatically (see *Lever EU fallback*); force a region with `eu:slug` or `us:slug`.",
+      "editor": "stringList",
+      "prefill": [
+        "zoox"
+      ]
+    },
+    "ashby": {
+      "title": "Ashby slugs",
+      "type": "array",
+      "description": "Slugs from `jobs.ashbyhq.com/{slug}`.",
+      "editor": "stringList"
+    },
+    "smartrecruiters": {
+      "title": "SmartRecruiters company identifiers",
+      "type": "array",
+      "description": "Identifiers from `jobs.smartrecruiters.com/{identifier}` (case-sensitive, e.g. `BoschGroup`).",
+      "editor": "stringList"
+    },
+    "workable": {
+      "title": "Workable account slugs",
+      "type": "array",
+      "description": "Slugs from `apply.workable.com/{slug}`.",
+      "editor": "stringList"
+    },
+    "recruitee": {
+      "title": "Recruitee subdomains or custom domains",
+      "type": "array",
+      "description": "Subdomains from `{slug}.recruitee.com`, or a Recruitee-hosted custom careers domain such as `jobs.example.com`.",
+      "editor": "stringList"
+    },
     "companyUrls": {
       "title": "Careers page URLs (auto-detect ATS)",
       "type": "array",
-      "description": "Any ATS board/job URL, e.g. https://jobs.lever.co/acme — the ATS and slug are detected automatically.",
+      "description": "Any ATS board or job URL, e.g. `https://jobs.lever.co/acme`. URLs of a company's own careers page are scanned for embedded ATS boards.",
+      "editor": "stringList"
+    },
+    "companies": {
+      "title": "Companies (names, domains or careers URLs)",
+      "type": "array",
+      "description": "Company names (`Hugging Face`), domains (`ramp.com`) or careers URLs. The actor finds the ATS board by scanning the careers page and probing the public APIs of all 6 ATSs. In *scrape* mode the found boards are scraped; in *discover* mode they are reported. Lookups are billed (`company-discovery` event) only in discover mode.",
       "editor": "stringList"
     },
     "useSeedList": {
       "title": "Include bundled seed companies",
       "type": "boolean",
-      "description": "Also scrape the example companies bundled with the actor.",
+      "description": "Also scrape the example companies bundled with the actor plus boards found by earlier discovery runs. Used automatically when no company is given at all.",
       "default": false
     },
     "outputFormat": {
       "title": "Output format",
       "type": "string",
-      "description": "json = dataset only, xml = feed.xml only, both = dataset + feed.xml.",
+      "description": "`json` = dataset only, `xml` = `feed.xml` only, `both` = dataset + `feed.xml`. Every unique job delivered is billed once, whatever the format.",
       "editor": "select",
-      "enum": ["json", "xml", "both"],
-      "enumTitles": ["JSON dataset", "XML feed", "Both"],
+      "enum": [
+        "json",
+        "xml",
+        "both"
+      ],
+      "enumTitles": [
+        "JSON dataset",
+        "XML feed",
+        "Both"
+      ],
       "default": "both",
       "sectionCaption": "Output"
     },
-    "includeDescription": { "title": "Include descriptions", "type": "boolean", "description": "Include plain-text and HTML descriptions in dataset items.", "default": true },
-    "feedPublisher": { "title": "XML feed publisher name", "type": "string", "description": "Value of <publisher> in feed.xml.", "editor": "textfield", "default": "ats-jobs-feed" },
-    "feedPublisherUrl": { "title": "XML feed publisher URL", "type": "string", "description": "Value of <publisherurl> in feed.xml.", "editor": "textfield" },
+    "includeDescription": {
+      "title": "Include descriptions",
+      "type": "boolean",
+      "description": "Include plain-text and HTML descriptions in dataset items.",
+      "default": true
+    },
+    "feedPublisher": {
+      "title": "XML feed publisher name",
+      "type": "string",
+      "description": "Value of `<publisher>` in feed.xml.",
+      "editor": "textfield",
+      "default": "ats-jobs-feed"
+    },
+    "feedPublisherUrl": {
+      "title": "XML feed publisher URL",
+      "type": "string",
+      "description": "Value of `<publisherurl>` in feed.xml.",
+      "editor": "textfield"
+    },
     "changeDetection": {
       "title": "Change detection (new / changed / expired)",
       "type": "boolean",
-      "description": "Compare with the previous run (stored in a named key-value store) and tag each job with changeType.",
+      "description": "Compare with the previous run (stored in a named key-value store) and tag each job with `changeType`.",
       "default": true,
       "sectionCaption": "Change detection"
     },
-    "includeUnchanged": { "title": "Output unchanged jobs", "type": "boolean", "description": "Turn off to only output new/changed/expired jobs (cheaper for incremental syncs).", "default": true },
-    "includeExpired": { "title": "Output expired jobs", "type": "boolean", "description": "Emit jobs that disappeared since the last run with changeType = expired.", "default": true },
-    "stateKey": { "title": "State key", "type": "string", "description": "Separate change-detection histories, e.g. one per feed/customer.", "editor": "textfield", "default": "default" },
-    "stateStoreName": { "title": "State store name", "type": "string", "description": "Named key-value store that keeps state between runs.", "editor": "textfield", "default": "ats-jobs-feed-state" },
+    "includeUnchanged": {
+      "title": "Output unchanged jobs",
+      "type": "boolean",
+      "description": "Turn off to only output new/changed/expired jobs (cheaper for incremental syncs).",
+      "default": true
+    },
+    "includeExpired": {
+      "title": "Output expired jobs",
+      "type": "boolean",
+      "description": "Emit jobs that disappeared since the last run with `changeType = expired`. Expired jobs are never part of feed.xml.",
+      "default": true
+    },
+    "stateKey": {
+      "title": "State key",
+      "type": "string",
+      "description": "Separate change-detection histories, e.g. one per feed or customer.",
+      "editor": "textfield",
+      "default": "default"
+    },
+    "stateStoreName": {
+      "title": "State store name",
+      "type": "string",
+      "description": "Named key-value store that keeps state between runs.",
+      "editor": "textfield",
+      "default": "ats-jobs-feed-state"
+    },
+    "stateRetentionDays": {
+      "title": "State retention (days)",
+      "type": "integer",
+      "description": "Expired jobs and companies not seen for this many days are dropped from the stored state. 0 = keep forever.",
+      "default": 30,
+      "minimum": 0,
+      "maximum": 3650
+    },
     "dedupeAcrossBoards": {
       "title": "Dedupe across boards",
       "type": "boolean",
@@ -59,6 +167,94 @@
       "default": false,
       "sectionCaption": "Advanced"
     },
-    "maxConcurrency": { "title": "Max concurrency", "type": "integer", "description": "Parallel board requests.", "default": 10, "minimum": 1, "maximum": 50 }
+    "fetchDetails": {
+      "title": "Fetch per-job details",
+      "type": "boolean",
+      "description": "Make one extra request per job where the list endpoint has no description (SmartRecruiters). Disable for faster, description-less runs.",
+      "default": true
+    },
+    "leverEuFallback": {
+      "title": "Lever EU fallback",
+      "type": "boolean",
+      "description": "If a Lever slug is not found on api.lever.co, retry on api.eu.lever.co.",
+      "default": true
+    },
+    "maxJobsPerCompany": {
+      "title": "Max jobs per company",
+      "type": "integer",
+      "description": "Cap jobs per board (0 = unlimited). A capped board never expires jobs.",
+      "default": 0,
+      "minimum": 0
+    },
+    "discoverProbeByName": {
+      "title": "Probe APIs by company name",
+      "type": "boolean",
+      "description": "When a careers page gives nothing, guess slugs from the company name and probe all 6 ATS APIs.",
+      "default": true
+    },
+    "discoveryMinConfidence": {
+      "title": "Minimum discovery confidence",
+      "type": "string",
+      "description": "`high` = found on the company's own page or given as an ATS URL. `medium` = slug probe whose board name matches. `low` = slug probe hit with no name match (may be a different company).",
+      "editor": "select",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "enumTitles": [
+        "High",
+        "Medium",
+        "Low"
+      ],
+      "default": "medium"
+    },
+    "saveDiscoveredToSeed": {
+      "title": "Remember discovered boards",
+      "type": "boolean",
+      "description": "Store boards found by discovery in the named state store so `Include bundled seed companies` picks them up in later runs.",
+      "default": true
+    },
+    "maxConcurrency": {
+      "title": "Max concurrency",
+      "type": "integer",
+      "description": "Boards fetched in parallel.",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 100,
+      "sectionCaption": "Performance & politeness"
+    },
+    "detailConcurrency": {
+      "title": "Detail-call concurrency",
+      "type": "integer",
+      "description": "Per-job detail calls in flight per board.",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 50
+    },
+    "requestsPerSecondPerHost": {
+      "title": "Requests per second per host",
+      "type": "integer",
+      "description": "Per-host rate limit (Workable is additionally limited to 2/s). 0 disables the limit.",
+      "default": 5,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "maxRetries": {
+      "title": "Max retries",
+      "type": "integer",
+      "description": "Retries with exponential backoff on network errors, 429 and 5xx. `Retry-After` is honoured.",
+      "default": 3,
+      "minimum": 0,
+      "maximum": 10
+    },
+    "requestTimeoutSecs": {
+      "title": "Request timeout (s)",
+      "type": "integer",
+      "description": "Per-request timeout.",
+      "default": 30,
+      "minimum": 5,
+      "maximum": 300
+    }
   }
 }

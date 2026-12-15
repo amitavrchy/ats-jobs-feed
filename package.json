@@ -1,6 +1,6 @@
 {
   "name": "ats-jobs-feed",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Apify actor: job listings from Greenhouse, Lever, Ashby, SmartRecruiters, Workable and Recruitee public JSON APIs with change detection, normalisation and XML feed output.",
   "type": "module",
   "private": true,
@@ -15,7 +15,9 @@
     "start:apify": "apify run",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "seed:extend": "tsx src/cli/extend-seed.ts",
+    "verify:live": "tsx src/cli/live-verify.ts"
   },
   "author": "Arafat Mannan",
   "license": "UNLICENSED",

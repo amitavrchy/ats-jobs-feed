@@ -4,36 +4,237 @@
   "views": {
     "overview": {
       "title": "Jobs",
+      "description": "All jobs delivered by the run.",
       "transformation": {
-        "fields": ["changeType", "ats", "company", "title", "location", "remote", "employmentType", "salary", "url", "postedAt", "firstSeenAt"]
+        "fields": [
+          "changeType",
+          "ats",
+          "company",
+          "title",
+          "location",
+          "remote",
+          "workplaceType",
+          "employmentType",
+          "salary",
+          "url",
+          "postedAt",
+          "firstSeenAt"
+        ]
       },
       "display": {
         "component": "table",
         "properties": {
-          "changeType": { "label": "Change", "format": "text" },
-          "ats": { "label": "ATS", "format": "text" },
-          "company": { "label": "Company", "format": "text" },
-          "title": { "label": "Title", "format": "text" },
-          "location": { "label": "Location", "format": "text" },
-          "remote": { "label": "Remote", "format": "boolean" },
-          "employmentType": { "label": "Type", "format": "text" },
-          "salary": { "label": "Salary", "format": "object" },
-          "url": { "label": "URL", "format": "link" },
-          "postedAt": { "label": "Posted", "format": "date" },
-          "firstSeenAt": { "label": "First seen", "format": "date" }
+          "changeType": {
+            "label": "Change",
+            "format": "text"
+          },
+          "ats": {
+            "label": "ATS",
+            "format": "text"
+          },
+          "company": {
+            "label": "Company",
+            "format": "text"
+          },
+          "title": {
+            "label": "Title",
+            "format": "text"
+          },
+          "location": {
+            "label": "Location",
+            "format": "text"
+          },
+          "remote": {
+            "label": "Remote",
+            "format": "boolean"
+          },
+          "workplaceType": {
+            "label": "Workplace",
+            "format": "text"
+          },
+          "employmentType": {
+            "label": "Type",
+            "format": "text"
+          },
+          "salary": {
+            "label": "Salary",
+            "format": "object"
+          },
+          "url": {
+            "label": "URL",
+            "format": "link"
+          },
+          "postedAt": {
+            "label": "Posted",
+            "format": "date"
+          },
+          "firstSeenAt": {
+            "label": "First seen",
+            "format": "date"
+          }
         }
       }
     },
     "changes": {
       "title": "Changes only",
+      "description": "Add the filter changeType != unchanged in the API/export to get an incremental feed.",
       "transformation": {
-        "fields": ["changeType", "ats", "company", "title", "location", "url", "contentHash"]
+        "fields": [
+          "changeType",
+          "ats",
+          "company",
+          "title",
+          "location",
+          "url",
+          "contentHash",
+          "scrapedAt"
+        ]
       },
       "display": {
         "component": "table",
         "properties": {
-          "changeType": { "label": "Change", "format": "text" },
-          "url": { "label": "URL", "format": "link" }
+          "changeType": {
+            "label": "Change",
+            "format": "text"
+          },
+          "ats": {
+            "label": "ATS",
+            "format": "text"
+          },
+          "company": {
+            "label": "Company",
+            "format": "text"
+          },
+          "title": {
+            "label": "Title",
+            "format": "text"
+          },
+          "location": {
+            "label": "Location",
+            "format": "text"
+          },
+          "url": {
+            "label": "URL",
+            "format": "link"
+          },
+          "contentHash": {
+            "label": "Content hash",
+            "format": "text"
+          },
+          "scrapedAt": {
+            "label": "Scraped",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "salaries": {
+      "title": "Salaries",
+      "transformation": {
+        "fields": [
+          "company",
+          "title",
+          "salary.min",
+          "salary.max",
+          "salary.currency",
+          "salary.period",
+          "location",
+          "url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "company": {
+            "label": "Company",
+            "format": "text"
+          },
+          "title": {
+            "label": "Title",
+            "format": "text"
+          },
+          "salary.min": {
+            "label": "Min",
+            "format": "number"
+          },
+          "salary.max": {
+            "label": "Max",
+            "format": "number"
+          },
+          "salary.currency": {
+            "label": "Currency",
+            "format": "text"
+          },
+          "salary.period": {
+            "label": "Period",
+            "format": "text"
+          },
+          "location": {
+            "label": "Location",
+            "format": "text"
+          },
+          "url": {
+            "label": "URL",
+            "format": "link"
+          }
+        }
+      }
+    },
+    "discovery": {
+      "title": "Discovery results",
+      "description": "Rows produced by mode = discover.",
+      "transformation": {
+        "fields": [
+          "input",
+          "status",
+          "ats",
+          "slug",
+          "region",
+          "jobCount",
+          "confidence",
+          "method",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "input": {
+            "label": "Input",
+            "format": "text"
+          },
+          "status": {
+            "label": "Status",
+            "format": "text"
+          },
+          "ats": {
+            "label": "ATS",
+            "format": "text"
+          },
+          "slug": {
+            "label": "Slug",
+            "format": "text"
+          },
+          "region": {
+            "label": "Region",
+            "format": "text"
+          },
+          "jobCount": {
+            "label": "Jobs",
+            "format": "number"
+          },
+          "confidence": {
+            "label": "Confidence",
+            "format": "text"
+          },
+          "method": {
+            "label": "Method",
+            "format": "text"
+          },
+          "error": {
+            "label": "Error",
+            "format": "text"
+          }
         }
       }
     }

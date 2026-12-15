@@ -66,10 +66,19 @@ export interface Job {
 
 export type JobDraft = Omit<Job, 'id' | 'contentHash' | 'changeType' | 'firstSeenAt' | 'scrapedAt'>;
 
+/** Lever hosts boards in two data centres: api.lever.co (US, default) and api.eu.lever.co. */
+export type LeverRegion = 'us' | 'eu';
+
 /** One ATS board to fetch. */
 export interface CompanyTarget {
     ats: AtsName;
+    /**
+     * Board identifier. For Recruitee this may also be a custom careers domain
+     * (e.g. `jobs.example.com`), which serves the same `/api/offers/` endpoint.
+     */
     slug: string;
+    /** Lever only: force a data-centre region. Unset = try US first, then EU on 404. */
+    region?: LeverRegion;
 }
 
 export const companyKey = (t: { ats: AtsName; company?: string; slug?: string }): string =>
@@ -82,9 +91,21 @@ export const companyKey = (t: { ats: AtsName; company?: string; slug?: string })
 export interface AtsAdapter {
     ats: AtsName;
     /** First page URL of the public JSON endpoint for this company slug. */
-    listUrl(slug: string): string;
+    listUrl(slug: string, target?: Pick<CompanyTarget, 'region'>): string;
+    /**
+     * Ordered alternative first-page URLs to try when the previous one returns 404
+     * (e.g. Lever US → Lever EU). Excludes `listUrl` itself.
+     */
+    fallbackListUrls?(slug: string, target?: Pick<CompanyTarget, 'region'>): string[];
     /** Next page URL if the endpoint is paginated, otherwise null. */
     nextPageUrl?(body: unknown, currentUrl: string): string | null;
     /** Map a raw response body into job drafts. */
     parse(body: unknown, slug: string): JobDraft[];
+    /**
+     * Optional per-job detail call (e.g. SmartRecruiters descriptions).
+     * Returns null when the draft needs no detail fetch.
+     */
+    detailUrl?(draft: JobDraft, slug: string): string | null;
+    /** Merge a detail response into the draft. Must tolerate garbage input (return the draft unchanged). */
+    mergeDetail?(draft: JobDraft, body: unknown): JobDraft;
 }

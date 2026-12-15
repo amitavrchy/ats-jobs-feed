@@ -15,7 +15,7 @@ describe('adapters (fixtures, no network)', () => {
         expect(jobs[0]?.locations[0]).toMatchObject({ city: 'San Francisco', region: 'CA', country: 'US' });
         expect(jobs[0]?.description).toContain('Build APIs.');
         expect(jobs[1]).toMatchObject({ remote: true, workplaceType: 'remote', salary: null });
-        expect(ADAPTERS.greenhouse.listUrl('acme')).toBe('https://boards-api.greenhouse.io/v1/boards/acme/jobs?content=true');
+        expect(ADAPTERS.greenhouse.listUrl('acme')).toBe('https://boards-api.greenhouse.io/v1/boards/acme/jobs?content=true&pay_transparency=true');
     });
 
     it('lever', () => {
@@ -78,6 +78,58 @@ describe('adapters (fixtures, no network)', () => {
         for (const adapter of Object.values(ADAPTERS)) {
             expect(adapter.parse(null, 'x')).toEqual([]);
             expect(adapter.parse({ unexpected: true }, 'x')).toEqual([]);
+        }
+    });
+});
+
+import { greenhousePayFromContent, greenhousePayRanges } from '../src/adapters/greenhouse.js';
+import { leverListUrl } from '../src/adapters/lever.js';
+import { isRecruiteeCustomDomain, recruiteeBaseUrl, recruiteeSubdomainFromOffers } from '../src/adapters/recruitee.js';
+import { smartRecruitersSectionsHtml, smartrecruiters } from '../src/adapters/smartrecruiters.js';
+
+describe('adapter features', () => {
+    it('greenhouse: structured pay_input_ranges → salary', () => {
+        const s = greenhousePayRanges([{ min_cents: 15000000, max_cents: 20000000, currency_type: 'USD', title: 'Annual salary', blurb: null }]);
+        expect(s).toMatchObject({ min: 150000, max: 200000, currency: 'USD', period: 'year' });
+        expect(greenhousePayRanges(undefined)).toBeNull();
+        expect(greenhousePayRanges([])).toBeNull();
+    });
+    it('greenhouse: pay range parsed from rendered content, and used by parse()', () => {
+        const html = '<div class="pay-input"><div class="title">Zone A</div><div class="pay-range"><span>$120,000</span><span class="divider">&mdash;</span><span>$160,000 USD</span></div></div>';
+        expect(greenhousePayFromContent(html)).toMatchObject({ min: 120000, max: 160000, currency: 'USD' });
+        expect(greenhousePayFromContent('<p>none</p>')).toBeNull();
+        const jobs = ADAPTERS.greenhouse.parse({ jobs: [{ id: 1, title: 'T', absolute_url: 'https://x/1', content: html.replace(/</g, '&lt;').replace(/>/g, '&gt;'), pay_input_ranges: [{ min_cents: 100000, max_cents: 200000, currency_type: 'EUR', title: 'Annual' }] }] }, 'acme');
+        expect(jobs[0]?.salary).toMatchObject({ min: 1000, max: 2000, currency: 'EUR' });
+    });
+    it('lever: EU url and fallback behaviour', () => {
+        expect(leverListUrl('acme', 'eu')).toBe('https://api.eu.lever.co/v0/postings/acme?mode=json');
+        expect(ADAPTERS.lever.listUrl('acme', { region: 'eu' })).toContain('api.eu.lever.co');
+        expect(ADAPTERS.lever.fallbackListUrls?.('acme', {})).toEqual([leverListUrl('acme', 'eu')]);
+        expect(ADAPTERS.lever.fallbackListUrls?.('acme', { region: 'us' })).toEqual([]);
+    });
+    it('recruitee: custom domains', () => {
+        expect(isRecruiteeCustomDomain('jobs.acme.com')).toBe(true);
+        expect(recruiteeBaseUrl('bunq')).toBe('https://bunq.recruitee.com');
+        expect(recruiteeBaseUrl('https://Jobs.Acme.com/x')).toBe('https://jobs.acme.com');
+        expect(ADAPTERS.recruitee.listUrl('jobs.acme.com')).toBe('https://jobs.acme.com/api/offers/');
+        expect(recruiteeSubdomainFromOffers({ offers: [{ mailbox_email: 'job.1@bunq.recruitee.com' }] })).toBe('bunq');
+        expect(recruiteeSubdomainFromOffers({})).toBeNull();
+    });
+    it('smartrecruiters: detail sections merge', () => {
+        const detail = { applyUrl: 'https://apply', jobAd: { sections: { companyDescription: { title: 'Us', text: '<p>About</p>' }, jobDescription: { title: 'Role', text: '<p>Build</p>' } } } };
+        expect(smartRecruitersSectionsHtml(detail)).toContain('<h3>Role</h3>');
+        expect(smartRecruitersSectionsHtml({})).toBeNull();
+        const [draft] = smartrecruiters.parse({ content: [{ id: '1', name: 'X', location: { city: 'Rome', country: 'it' } }] }, 'Acme');
+        const merged = smartrecruiters.mergeDetail?.(draft!, detail);
+        expect(merged?.description).toContain('Build');
+        expect(merged?.url).toBe(draft?.url);
+        expect(smartrecruiters.mergeDetail?.(draft!, null)).toEqual(draft);
+    });
+    it('all adapters tolerate garbage', () => {
+        for (const a of Object.values(ADAPTERS)) {
+            expect(a.parse(null, 'x')).toEqual([]);
+            expect(a.parse('str', 'x')).toEqual([]);
+            expect(a.parse({ jobs: 5, offers: 5, content: 5 }, 'x')).toEqual([]);
         }
     });
 });

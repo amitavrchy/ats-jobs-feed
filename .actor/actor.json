@@ -2,8 +2,8 @@
   "actorSpecification": 1,
   "name": "ats-jobs-feed",
   "title": "ATS Jobs Feed — Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee",
-  "description": "Job listings from 6 ATS career-site APIs, normalised (salary, location), deduplicated, with new/changed/expired detection between runs and a job-board-ready XML feed.",
-  "version": "0.1",
+  "description": "Job listings from 6 ATS career-site APIs, normalised (salary, location), deduplicated, with new/changed/expired detection between runs, ATS discovery for company names, and a job-board-ready XML feed.",
+  "version": "1.0",
   "buildTag": "latest",
   "meta": {
     "templateId": "ts-start"
@@ -12,5 +12,14 @@
   "storages": {
     "dataset": "./dataset_schema.json"
   },
-  "dockerfile": "./Dockerfile"
+  "dockerfile": "./Dockerfile",
+  "readme": "../README.md",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 2048,
+  "environmentVariables": {},
+  "categories": [
+    "JOBS",
+    "LEAD_GENERATION",
+    "DEVELOPER_TOOLS"
+  ]
 }

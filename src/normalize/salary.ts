@@ -128,3 +128,24 @@ export function extractSalaryFromText(text: string | null | undefined): Salary |
     if (!parsed || ((parsed.max ?? parsed.min ?? 0) < 1000 && normalizePeriod(m[0]) !== 'hour')) return null;
     return parsed;
 }
+
+/**
+ * Combine several structured ranges (e.g. Greenhouse pay zones / per-location ranges)
+ * into one overall range: lowest min .. highest max, in the first range's currency.
+ */
+export function mergeSalaryRanges(ranges: (Salary | null)[]): Salary | null {
+    const list = ranges.filter((r): r is Salary => r !== null && (r.min !== null || r.max !== null));
+    const first = list[0];
+    if (!first) return null;
+    const same = list.filter((r) => r.currency === first.currency && r.period === first.period);
+    const mins = same.map((r) => r.min ?? r.max).filter((n): n is number => n !== null);
+    const maxs = same.map((r) => r.max ?? r.min).filter((n): n is number => n !== null);
+    const raws = same.map((r) => r.raw).filter((s): s is string => Boolean(s));
+    return {
+        min: mins.length ? Math.min(...mins) : null,
+        max: maxs.length ? Math.max(...maxs) : null,
+        currency: first.currency,
+        period: first.period,
+        raw: raws.length ? raws.join(' | ') : null,
+    };
+}

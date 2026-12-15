@@ -18,6 +18,15 @@ const COUNTRY_NAMES: Record<string, string> = {
     australia: 'AU', 'new zealand': 'NZ', brazil: 'BR', mexico: 'MX', argentina: 'AR', colombia: 'CO', chile: 'CL',
     'south africa': 'ZA', nigeria: 'NG', kenya: 'KE', egypt: 'EG', 'united arab emirates': 'AE', uae: 'AE',
     turkey: 'TR', 'türkiye': 'TR', philippines: 'PH', indonesia: 'ID', vietnam: 'VN', bangladesh: 'BD', pakistan: 'PK',
+    hungary: 'HU', slovakia: 'SK', slovenia: 'SI', croatia: 'HR', serbia: 'RS', bulgaria: 'BG', luxembourg: 'LU',
+    iceland: 'IS', malta: 'MT', cyprus: 'CY', 'bosnia and herzegovina': 'BA', 'north macedonia': 'MK', albania: 'AL',
+    moldova: 'MD', armenia: 'AM', 'saudi arabia': 'SA', qatar: 'QA', bahrain: 'BH', kuwait: 'KW',
+    oman: 'OM', jordan: 'JO', lebanon: 'LB', morocco: 'MA', tunisia: 'TN', ghana: 'GH', rwanda: 'RW', uganda: 'UG',
+    ethiopia: 'ET', tanzania: 'TZ', 'sri lanka': 'LK', nepal: 'NP', thailand: 'TH', malaysia: 'MY', taiwan: 'TW',
+    peru: 'PE', uruguay: 'UY', ecuador: 'EC', 'costa rica': 'CR', panama: 'PA', guatemala: 'GT',
+    'dominican republic': 'DO', 'puerto rico': 'PR', venezuela: 'VE', bolivia: 'BO', paraguay: 'PY',
+    'republic of ireland': 'IE', 'korea, republic of': 'KR', 'viet nam': 'VN', 'russian federation': 'RU', russia: 'RU',
+    belarus: 'BY', kazakhstan: 'KZ', uzbekistan: 'UZ', 'czech': 'CZ', holland: 'NL', 'south korea (republic of korea)': 'KR',
 };
 
 const ISO2 = new Set(Object.values(COUNTRY_NAMES));

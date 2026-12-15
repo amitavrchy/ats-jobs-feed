@@ -31,3 +31,6 @@ coverage/
 # Scaffolding artefacts
 .claude-prompt.txt
 .claude-setup.log
+
+# Claude CLI run artefacts
+.claude-*

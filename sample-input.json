@@ -1,0 +1,9 @@
+{
+  "greenhouse": ["discord"],
+  "lever": ["zoox"],
+  "ashby": ["ramp"],
+  "workable": ["huggingface"],
+  "recruitee": ["bunq"],
+  "maxJobsPerCompany": 5,
+  "outputFormat": "both"
+}
