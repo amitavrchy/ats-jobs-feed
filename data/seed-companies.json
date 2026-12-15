@@ -1,0 +1,9 @@
+{
+  "_comment": "Seed list of company board slugs per ATS. Examples only — verify each slug is live before relying on it. This list is the core long-term asset (company -> ATS discovery); grow it via src/discovery.",
+  "greenhouse": ["airbnb", "stripe", "figma", "discord"],
+  "lever": ["spotify", "palantir", "plaid"],
+  "ashby": ["ramp", "notion", "linear"],
+  "smartrecruiters": ["Visa", "BoschGroup"],
+  "workable": ["workable", "huggingface"],
+  "recruitee": ["recruitee", "bunq"]
+}

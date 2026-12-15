@@ -1,0 +1,30 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "6f1d2c3b-aaaa-4bbb-8ccc-000000000001",
+      "title": "Data Engineer",
+      "department": "Data",
+      "team": "Platform",
+      "employmentType": "FullTime",
+      "location": "New York, NY",
+      "secondaryLocations": [{ "location": "Remote (US)" }],
+      "publishedAt": "2026-11-10T12:00:00.000+00:00",
+      "isListed": true,
+      "isRemote": false,
+      "workplaceType": "Hybrid",
+      "jobUrl": "https://jobs.ashbyhq.com/acme/6f1d2c3b-aaaa-4bbb-8ccc-000000000001",
+      "applyUrl": "https://jobs.ashbyhq.com/acme/6f1d2c3b-aaaa-4bbb-8ccc-000000000001/application",
+      "descriptionHtml": "<p>Pipelines.</p>",
+      "descriptionPlain": "Pipelines.",
+      "compensation": {
+        "compensationTierSummary": "$140K – $175K • Offers Equity",
+        "summaryComponents": [
+          { "compensationType": "Salary", "interval": "1 YEAR", "currencyCode": "USD", "minValue": 140000, "maxValue": 175000 },
+          { "compensationType": "EquityPercentage", "interval": "NONE", "currencyCode": null, "minValue": 0.01, "maxValue": 0.05 }
+        ]
+      }
+    },
+    { "id": "hidden-1", "title": "Unlisted role", "isListed": false, "location": "Remote" }
+  ]
+}

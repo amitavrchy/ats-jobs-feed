@@ -1,0 +1,29 @@
+{
+  "jobs": [
+    {
+      "id": 4012345,
+      "internal_job_id": 300001,
+      "title": "Senior Backend Engineer",
+      "updated_at": "2026-11-20T10:15:00-05:00",
+      "first_published": "2026-11-01T09:00:00-05:00",
+      "requisition_id": "ENG-101",
+      "location": { "name": "San Francisco, CA" },
+      "absolute_url": "https://job-boards.greenhouse.io/acme/jobs/4012345",
+      "metadata": null,
+      "content": "&lt;p&gt;Build APIs.&lt;/p&gt;&lt;p&gt;The base salary range for this role is $150,000 - $190,000 USD per year.&lt;/p&gt;",
+      "departments": [{ "id": 1, "name": "Engineering" }],
+      "offices": [{ "id": 2, "name": "San Francisco", "location": "San Francisco, CA" }]
+    },
+    {
+      "id": 4012346,
+      "title": "Account Executive",
+      "updated_at": "2026-11-22T08:00:00Z",
+      "location": { "name": "Remote - US" },
+      "absolute_url": "https://job-boards.greenhouse.io/acme/jobs/4012346",
+      "content": "&lt;p&gt;Sell things.&lt;/p&gt;",
+      "departments": [{ "id": 3, "name": "Sales" }],
+      "offices": []
+    }
+  ],
+  "meta": { "total": 2 }
+}

@@ -1,0 +1,18 @@
+{
+  "offset": 0,
+  "limit": 100,
+  "totalFound": 250,
+  "content": [
+    {
+      "id": "744000012345678",
+      "name": "Warehouse Associate",
+      "uuid": "1b2c3d4e-0000-4000-8000-000000000001",
+      "refNumber": "REF123",
+      "company": { "identifier": "AcmeCorp", "name": "Acme Corp" },
+      "releasedDate": "2026-11-18T07:30:00.000Z",
+      "location": { "city": "Munich", "region": "Bavaria", "country": "de", "remote": false, "fullLocation": "Munich, Bavaria, Germany" },
+      "department": { "id": "1", "label": "Logistics" },
+      "typeOfEmployment": { "id": "permanent", "label": "Full-time" }
+    }
+  ]
+}

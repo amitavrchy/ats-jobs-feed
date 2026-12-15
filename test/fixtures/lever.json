@@ -1,0 +1,16 @@
+[
+  {
+    "id": "a1b2c3d4-0000-4000-8000-000000000001",
+    "text": "Product Designer",
+    "categories": { "commitment": "Full-time", "department": "Design", "location": "London, United Kingdom", "team": "Product", "allLocations": ["London, United Kingdom", "Berlin, Germany"] },
+    "createdAt": 1764000000000,
+    "description": "<div>Design great products.</div>",
+    "descriptionPlain": "Design great products.",
+    "lists": [{ "text": "Requirements", "content": "<li>5 years experience</li>" }],
+    "additional": "<div>Benefits.</div>",
+    "hostedUrl": "https://jobs.lever.co/acme/a1b2c3d4-0000-4000-8000-000000000001",
+    "applyUrl": "https://jobs.lever.co/acme/a1b2c3d4-0000-4000-8000-000000000001/apply",
+    "workplaceType": "hybrid",
+    "salaryRange": { "currency": "GBP", "interval": "per-year-salary", "min": 70000, "max": 85000 }
+  }
+]

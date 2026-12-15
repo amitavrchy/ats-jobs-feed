@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Apify / Crawlee local storage
+storage/
+apify_storage/
+crawlee_storage/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Tooling / OS
+coverage/
+.vitest/
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Scaffolding artefacts
+.claude-prompt.txt
+.claude-setup.log

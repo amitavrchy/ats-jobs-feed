@@ -1,0 +1,64 @@
+{
+  "title": "ATS Jobs Feed input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "greenhouse": {
+      "title": "Greenhouse board slugs",
+      "type": "array",
+      "description": "Slugs from boards.greenhouse.io/{slug} or job-boards.greenhouse.io/{slug}.",
+      "editor": "stringList",
+      "prefill": ["airbnb"],
+      "sectionCaption": "Companies"
+    },
+    "lever": { "title": "Lever slugs", "type": "array", "description": "Slugs from jobs.lever.co/{slug}.", "editor": "stringList" },
+    "ashby": { "title": "Ashby slugs", "type": "array", "description": "Slugs from jobs.ashbyhq.com/{slug}.", "editor": "stringList" },
+    "smartrecruiters": { "title": "SmartRecruiters company identifiers", "type": "array", "description": "Identifiers from jobs.smartrecruiters.com/{identifier}.", "editor": "stringList" },
+    "workable": { "title": "Workable account slugs", "type": "array", "description": "Slugs from apply.workable.com/{slug}.", "editor": "stringList" },
+    "recruitee": { "title": "Recruitee subdomains", "type": "array", "description": "Subdomains from {slug}.recruitee.com.", "editor": "stringList" },
+    "companyUrls": {
+      "title": "Careers page URLs (auto-detect ATS)",
+      "type": "array",
+      "description": "Any ATS board/job URL, e.g. https://jobs.lever.co/acme — the ATS and slug are detected automatically.",
+      "editor": "stringList"
+    },
+    "useSeedList": {
+      "title": "Include bundled seed companies",
+      "type": "boolean",
+      "description": "Also scrape the example companies bundled with the actor.",
+      "default": false
+    },
+    "outputFormat": {
+      "title": "Output format",
+      "type": "string",
+      "description": "json = dataset only, xml = feed.xml only, both = dataset + feed.xml.",
+      "editor": "select",
+      "enum": ["json", "xml", "both"],
+      "enumTitles": ["JSON dataset", "XML feed", "Both"],
+      "default": "both",
+      "sectionCaption": "Output"
+    },
+    "includeDescription": { "title": "Include descriptions", "type": "boolean", "description": "Include plain-text and HTML descriptions in dataset items.", "default": true },
+    "feedPublisher": { "title": "XML feed publisher name", "type": "string", "description": "Value of <publisher> in feed.xml.", "editor": "textfield", "default": "ats-jobs-feed" },
+    "feedPublisherUrl": { "title": "XML feed publisher URL", "type": "string", "description": "Value of <publisherurl> in feed.xml.", "editor": "textfield" },
+    "changeDetection": {
+      "title": "Change detection (new / changed / expired)",
+      "type": "boolean",
+      "description": "Compare with the previous run (stored in a named key-value store) and tag each job with changeType.",
+      "default": true,
+      "sectionCaption": "Change detection"
+    },
+    "includeUnchanged": { "title": "Output unchanged jobs", "type": "boolean", "description": "Turn off to only output new/changed/expired jobs (cheaper for incremental syncs).", "default": true },
+    "includeExpired": { "title": "Output expired jobs", "type": "boolean", "description": "Emit jobs that disappeared since the last run with changeType = expired.", "default": true },
+    "stateKey": { "title": "State key", "type": "string", "description": "Separate change-detection histories, e.g. one per feed/customer.", "editor": "textfield", "default": "default" },
+    "stateStoreName": { "title": "State store name", "type": "string", "description": "Named key-value store that keeps state between runs.", "editor": "textfield", "default": "ats-jobs-feed-state" },
+    "dedupeAcrossBoards": {
+      "title": "Dedupe across boards",
+      "type": "boolean",
+      "description": "Also remove jobs with the same company + title + location across boards/ATSs.",
+      "default": false,
+      "sectionCaption": "Advanced"
+    },
+    "maxConcurrency": { "title": "Max concurrency", "type": "integer", "description": "Parallel board requests.", "default": 10, "minimum": 1, "maximum": 50 }
+  }
+}
