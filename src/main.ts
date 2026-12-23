@@ -8,6 +8,7 @@ import { HttpClient, mapWithConcurrency } from './http.js';
 import { addTargets, buildTargets, resolveInput, type ActorInput } from './input.js';
 import { buildXmlFeed } from './output/xml.js';
 import { runPipeline, xmlOptions } from './pipeline.js';
+import { scrapeStatusMessage } from './status.js';
 import type { CompanyTarget } from './types.js';
 
 /** Key (in the named state store) of company boards found by discovery runs. */
@@ -190,7 +191,14 @@ async function scrapeMode(input: ActorInput, http: HttpClient): Promise<void> {
         return;
     }
     await Actor.setStatusMessage(
-        `${plan.billable} jobs delivered (${result.stats.new} new, ${result.stats.changed} changed, ${result.stats.expired} expired) from ${crawl.succeeded.size}/${targets.length} boards`,
+        scrapeStatusMessage({
+            billable: plan.billable,
+            newCount: result.stats.new,
+            changed: result.stats.changed,
+            expired: result.stats.expired,
+            boards: crawl.boards,
+            totalBoards: targets.length,
+        }),
         { isStatusMessageTerminal: true },
     );
 }

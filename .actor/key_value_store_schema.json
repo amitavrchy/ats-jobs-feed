@@ -1,0 +1,32 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "ATS Jobs Feed key-value store",
+  "description": "Records written to the default key-value store. Change-detection state and the stable {stateKey}-feed.xml copy live in the named state store.",
+  "collections": {
+    "feedXml": {
+      "title": "XML feed",
+      "description": "Indeed-style feed.xml of live jobs. Present when outputFormat is xml or both.",
+      "key": "feed.xml"
+    },
+    "runSummary": {
+      "title": "Run summary",
+      "description": "Counts, per-board status, HTTP stats, and billing details.",
+      "key": "RUN_SUMMARY"
+    },
+    "discovery": {
+      "title": "Discovery results",
+      "description": "Company → ATS lookups performed during a scrape run.",
+      "key": "DISCOVERY"
+    },
+    "discoveredSeed": {
+      "title": "Discovered seed",
+      "description": "Boards found in discover mode.",
+      "key": "DISCOVERED_SEED"
+    },
+    "seedList": {
+      "title": "Seed list",
+      "description": "Bundled seed companies merged with discovered boards.",
+      "key": "SEED_LIST"
+    }
+  }
+}

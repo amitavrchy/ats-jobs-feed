@@ -1,0 +1,49 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "ATS Jobs Feed output",
+  "description": "Normalised jobs in the default dataset, plus feed.xml and run metadata in the default key-value store. Discover mode writes one dataset row per company lookup.",
+  "properties": {
+    "jobs": {
+      "type": "string",
+      "title": "Jobs",
+      "description": "Default dataset. Scrape mode: one item per delivered job (new / changed / unchanged / expired). Discover mode: one item per company lookup. XML-only runs under pay-per-result pricing also push a compact index row per feed job.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "feedXml": {
+      "type": "string",
+      "title": "XML feed",
+      "description": "Indeed-style feed.xml of live (non-expired) jobs. Written when outputFormat is xml or both. A stable copy named {stateKey}-feed.xml is also kept in the named state store.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/feed.xml"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Run summary",
+      "description": "Counts (new / changed / unchanged / expired), per-board status, HTTP requests and retries, and billing details.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/RUN_SUMMARY"
+    },
+    "discovery": {
+      "type": "string",
+      "title": "Discovery results",
+      "description": "Company → ATS lookup results written in scrape mode when companies or unrecognised careers URLs were resolved.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/DISCOVERY"
+    },
+    "discoveredSeed": {
+      "type": "string",
+      "title": "Discovered seed",
+      "description": "Boards found in discover mode, grouped by ATS.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/DISCOVERED_SEED"
+    },
+    "seedList": {
+      "type": "string",
+      "title": "Seed list",
+      "description": "Bundled seed companies merged with everything discovered so far. Copy into data/seed-companies.json to ship it.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SEED_LIST"
+    },
+    "keyValueStore": {
+      "type": "string",
+      "title": "Key-value store keys",
+      "description": "All records written to the default key-value store for this run.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys"
+    }
+  }
+}
