@@ -1,6 +1,218 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "One dataset item. Scrape mode emits a Job. Discover mode emits a DiscoveryResult. XML-only runs under pay-per-result pricing emit a compact feed index row (feedOnly = true).",
+    "properties": {
+      "id": {
+        "type": "string",
+        "title": "Job ID",
+        "description": "Stable id: `{ats}:{company}:{sourceId}`. Changing this format would reset change-detection history.",
+        "example": "greenhouse:discord:8945798002"
+      },
+      "ats": {
+        "type": ["string", "null"],
+        "title": "ATS",
+        "description": "Applicant tracking system that hosts the board.",
+        "enum": ["greenhouse", "lever", "ashby", "smartrecruiters", "workable", "recruitee", null],
+        "example": "greenhouse"
+      },
+      "company": {
+        "type": "string",
+        "title": "Company",
+        "description": "Board slug as used by the ATS, lowercased.",
+        "example": "discord"
+      },
+      "sourceId": {
+        "type": "string",
+        "title": "Source ID",
+        "description": "Job id inside the ATS.",
+        "example": "8945798002"
+      },
+      "title": {
+        "type": "string",
+        "title": "Title",
+        "description": "Job title as published on the board.",
+        "example": "Account Executive, Media & Entertainment"
+      },
+      "location": {
+        "type": ["string", "null"],
+        "title": "Location",
+        "description": "Primary location string as shown by the ATS.",
+        "example": "Los Angeles Metropolitan Area or New York City Metropolitan Area"
+      },
+      "locations": {
+        "type": "array",
+        "title": "Locations",
+        "description": "Parsed locations. Each entry has raw, city, region, ISO 3166-1 alpha-2 country, and a remote flag.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "raw": { "type": "string", "description": "Original location text." },
+            "city": { "type": ["string", "null"] },
+            "region": { "type": ["string", "null"], "description": "US state or Canadian province when recognised." },
+            "country": { "type": ["string", "null"], "description": "ISO 3166-1 alpha-2 country code." },
+            "remote": { "type": "boolean" }
+          }
+        }
+      },
+      "remote": {
+        "type": "boolean",
+        "title": "Remote",
+        "description": "True when the posting is remote.",
+        "example": false
+      },
+      "workplaceType": {
+        "type": ["string", "null"],
+        "title": "Workplace type",
+        "description": "remote, hybrid, or onsite when the ATS or description states it.",
+        "enum": ["remote", "hybrid", "onsite", null],
+        "example": null
+      },
+      "department": {
+        "type": ["string", "null"],
+        "title": "Department",
+        "example": "Sales"
+      },
+      "employmentType": {
+        "type": ["string", "null"],
+        "title": "Employment type",
+        "enum": ["full_time", "part_time", "contract", "temporary", "internship", "volunteer", "other", null],
+        "example": "full_time"
+      },
+      "salary": {
+        "type": ["object", "null"],
+        "title": "Salary",
+        "description": "Parsed pay range from structured ATS fields or pay-transparency text. Null when no salary was found.",
+        "properties": {
+          "min": { "type": ["number", "null"] },
+          "max": { "type": ["number", "null"] },
+          "currency": { "type": ["string", "null"], "description": "ISO 4217 code, e.g. USD." },
+          "period": { "type": ["string", "null"], "enum": ["hour", "day", "week", "month", "year", null] },
+          "raw": { "type": ["string", "null"], "description": "Original text or structured summary the salary was derived from." }
+        }
+      },
+      "url": {
+        "type": "string",
+        "title": "URL",
+        "description": "Public job posting URL.",
+        "example": "https://job-boards.greenhouse.io/discord/jobs/8945798002"
+      },
+      "applyUrl": {
+        "type": ["string", "null"],
+        "title": "Apply URL",
+        "description": "Direct apply URL when the ATS provides one distinct from the posting URL."
+      },
+      "postedAt": {
+        "type": ["string", "null"],
+        "title": "Posted at",
+        "description": "ISO 8601 timestamp when the ATS says the job was posted.",
+        "example": "2026-11-01T14:00:00.000Z"
+      },
+      "updatedAt": {
+        "type": ["string", "null"],
+        "title": "Updated at",
+        "description": "ISO 8601 timestamp of the last ATS update, when available."
+      },
+      "description": {
+        "type": ["string", "null"],
+        "title": "Description",
+        "description": "Plain-text job description. Null when includeDescription is false."
+      },
+      "descriptionHtml": {
+        "type": ["string", "null"],
+        "title": "Description HTML",
+        "description": "Original HTML description. Null when includeDescription is false."
+      },
+      "contentHash": {
+        "type": "string",
+        "title": "Content hash",
+        "description": "SHA-256 of content fields. Timestamps are excluded, so only real content changes produce changeType = changed."
+      },
+      "changeType": {
+        "type": "string",
+        "title": "Change type",
+        "description": "Comparison with the previous run that used the same stateKey.",
+        "enum": ["new", "changed", "unchanged", "expired"],
+        "example": "new"
+      },
+      "firstSeenAt": {
+        "type": ["string", "null"],
+        "title": "First seen at",
+        "description": "ISO 8601 timestamp of the first run that saw this job. Null on the first run or when change detection is off."
+      },
+      "scrapedAt": {
+        "type": "string",
+        "title": "Scraped at",
+        "description": "ISO 8601 timestamp of this run.",
+        "example": "2026-12-15T10:00:00.000Z"
+      },
+      "feedOnly": {
+        "type": "boolean",
+        "title": "Feed-only index row",
+        "description": "True on compact dataset rows written for XML-only runs under pay-per-result pricing."
+      },
+      "input": {
+        "type": "string",
+        "title": "Discovery input",
+        "description": "Company name, domain, or careers URL that was looked up (discover mode)."
+      },
+      "status": {
+        "type": "string",
+        "title": "Discovery status",
+        "enum": ["found", "not_found", "error"],
+        "description": "Outcome of a discover-mode lookup."
+      },
+      "slug": {
+        "type": ["string", "null"],
+        "title": "Board slug",
+        "description": "Best matching ATS board slug (discover mode)."
+      },
+      "region": {
+        "type": ["string", "null"],
+        "title": "Lever region",
+        "description": "Lever data centre of the best match: us or eu.",
+        "enum": ["us", "eu", null]
+      },
+      "jobCount": {
+        "type": ["integer", "null"],
+        "title": "Job count",
+        "description": "Jobs currently listed on the matched board (discover mode)."
+      },
+      "confidence": {
+        "type": ["string", "null"],
+        "title": "Discovery confidence",
+        "enum": ["high", "medium", "low", null]
+      },
+      "method": {
+        "type": ["string", "null"],
+        "title": "Discovery method",
+        "enum": ["url", "careers-page", "probe", null]
+      },
+      "matches": {
+        "type": "array",
+        "title": "Discovery matches",
+        "description": "All ATS boards found for this input, best match first."
+      },
+      "pagesChecked": {
+        "type": "array",
+        "title": "Pages checked",
+        "description": "Careers-page URLs fetched while resolving this input.",
+        "items": { "type": "string" }
+      },
+      "error": {
+        "type": ["string", "null"],
+        "title": "Error",
+        "description": "Error message when discovery status is error."
+      },
+      "discoveredAt": {
+        "type": "string",
+        "title": "Discovered at",
+        "description": "ISO 8601 timestamp of the discovery lookup."
+      }
+    }
+  },
   "views": {
     "overview": {
       "title": "Jobs",
